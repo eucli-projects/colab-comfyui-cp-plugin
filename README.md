@@ -15,6 +15,7 @@
 | `modules/comfyui/` | 独立可复用、带自动化单测的 ComfyUI 推理客户端、模型清单、便携令牌与远端引导脚本模块 |
 | `plugins/comfyui-colab/` | 组合上述模块的垂直场景插件实现、清单（`plugin.json`）与固定视口自托管控制台前端 |
 | `cmd/comfyui-colab-plugin/` | 外置进程插件独立可执行体入口（遵循 Compute Pilot v1 回环 HTTP+JSON+NDJSON 协议） |
+| [开发、验证与云端 CI](./docs/development.md) | `eucli-run` 分层验证动作、`ci-route` 云端 CI 路由与双平台 GitHub Actions 工作流说明 |
 | [插件封装与发布流程](./docs/plugin-packaging.md) | 离线封装自检、版本号规则与调用无状态 `eucli-release` 发布至本仓 Release 并回写目录索引仓指南 |
 
 ## 独立开发与测试
