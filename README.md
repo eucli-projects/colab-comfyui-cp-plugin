@@ -83,4 +83,4 @@ node <compute-pilot-release-workflows>/bin/cp-release.mjs plugin --core <release
 node <compute-pilot-release-workflows>/bin/cp-release.mjs plugin --core <release-workflows> --repo . --id comfyui-colab
 ```
 
-<!-- edm-dep: eucli-run.json @ 3be6ecaf0126 -->
+<!-- edm-dep: eucli-run.json @ 94116827324d -->

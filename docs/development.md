@@ -46,5 +46,5 @@ eucli-run run colab-comfyui-cp-plugin ci-watch -- <id>  # 按 30 秒间隔跟踪
 - **Doc Check**：[`.github/workflows/doc-check.yml`](../.github/workflows/doc-check.yml) 独立调用可复用工作流 `eucli-projects/eucli-doc-manager/.github/workflows/reusable-doc-check.yml@main` 执行全仓文档门禁（纯文档改动仅触发本工作流，跳过重型 CI）。
 - **Build**：交叉构建并上传 `windows-x86_64`、`linux-x86_64`、`linux-aarch64` 三平台的 `comfyui-colab-plugin` 二进制产物。
 
-<!-- edm-dep: eucli-run.json @ 3be6ecaf0126 -->
-<!-- edm-dep: .github/workflows/ci.yml @ 3be6ecaf0126 -->
+<!-- edm-dep: eucli-run.json @ 94116827324d -->
+<!-- edm-dep: .github/workflows/ci.yml @ 94116827324d -->

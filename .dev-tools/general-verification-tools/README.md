@@ -35,4 +35,4 @@ eucli-run run colab-comfyui-cp-plugin verify-all-local  # 本机兜底
 
 Linux / macOS 可使用 `./.dev-tools/run-action.sh <动作名>` 执行同一批动作。
 
-<!-- edm-dep: eucli-run.json @ 3be6ecaf0126 -->
+<!-- edm-dep: eucli-run.json @ 94116827324d -->
