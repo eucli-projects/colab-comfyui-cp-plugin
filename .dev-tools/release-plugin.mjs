@@ -25,8 +25,8 @@ const FORBIDDEN_SEGMENTS = new Set(['data', 'management', '.git', 'node_modules'
 function parseArgs(argv) {
   const opts = {
     id: 'comfyui-colab',
-    releaseRepo: 'noelle-silva/colab-comfyui-cp-plugin',
-    indexRepo: 'noelle-silva/compute-pilot-plugins',
+    releaseRepo: 'eucli-projects/colab-comfyui-cp-plugin',
+    indexRepo: 'eucli-projects/compute-pilot-plugins',
     dryRun: false,
     offlineOnly: false,
     force: false,
@@ -43,7 +43,7 @@ function parseArgs(argv) {
     else if (a === '--index-repo' && argv[i + 1]) opts.indexRepo = argv[++i]
     else if (a === '--out-dir' && argv[i + 1]) opts.outDir = path.resolve(argv[++i])
     else if (a === '--help' || a === '-h') {
-      console.log('Usage: node .dev-tools/release-plugin.mjs [--id comfyui-colab] [--release-repo noelle-silva/colab-comfyui-cp-plugin] [--index-repo noelle-silva/compute-pilot-plugins] [--dry-run] [--offline-only] [--force] [--out-dir <dir>]')
+      console.log('Usage: node .dev-tools/release-plugin.mjs [--id comfyui-colab] [--release-repo eucli-projects/colab-comfyui-cp-plugin] [--index-repo eucli-projects/compute-pilot-plugins] [--dry-run] [--offline-only] [--force] [--out-dir <dir>]')
       process.exit(0)
     } else {
       throw new Error(`未知参数: ${a}`)
