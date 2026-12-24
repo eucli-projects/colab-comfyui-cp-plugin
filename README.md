@@ -38,19 +38,19 @@ gh workflow run release.yml -f plugin_id=comfyui-colab -f dry_run=true
 gh workflow run release.yml -f plugin_id=comfyui-colab
 ```
 
-工作流 `.github/workflows/release.yml` 底层调用 `eucli-projects/release-workflows/.github/workflows/release-cp-plugin.yml@main`，组织公开仓自动继承 `INDEX_REPO_TOKEN`。
+工作流 `.github/workflows/release.yml` 底层调用 `eucli-projects/compute-pilot-release-workflows/.github/workflows/release-cp-plugin.yml@main`，组织公开仓自动继承 `INDEX_REPO_TOKEN`。
 
 ### 可选方式（本地发布）
 
-仅在明确要求本地执行时，使用同一套零依赖引擎 `eucli-projects/release-workflows`。本地直跑引擎前须先自行运行 `go test -count=1 ./...` 门禁；正式本地发布（去掉 `--dry-run`）须提前配置 `GITHUB_TOKEN` 与 `INDEX_REPO_TOKEN` 环境变量：
+仅在明确要求本地执行时，使用领域发布仓 `eucli-projects/compute-pilot-release-workflows`（通过 `--core <release-workflows>` 指向通用内核 `eucli-projects/release-workflows`）。本地直跑引擎前须先自行运行 `go test -count=1 ./...` 门禁；正式本地发布（去掉 `--dry-run`）须提前配置 `GITHUB_TOKEN` 与 `INDEX_REPO_TOKEN` 环境变量：
 
 ```powershell
 # 1. 本地测试门禁
 go test -count=1 ./...
 
 # 2. 本地预演（不写入 GitHub）
-node <release-workflows>/bin/release.mjs cp-plugin --repo . --id comfyui-colab --dry-run
+node <compute-pilot-release-workflows>/bin/cp-release.mjs plugin --core <release-workflows> --repo . --id comfyui-colab --dry-run
 
 # 3. 正式本地发布（去掉 --dry-run，须配置 GITHUB_TOKEN 与 INDEX_REPO_TOKEN 环境变量）
-node <release-workflows>/bin/release.mjs cp-plugin --repo . --id comfyui-colab
+node <compute-pilot-release-workflows>/bin/cp-release.mjs plugin --core <release-workflows> --repo . --id comfyui-colab
 ```
