@@ -1,11 +1,11 @@
 # ComfyUI × Colab Compute Pilot 场景插件仓（colab-comfyui-cp-plugin）
 
-本仓库独立拥有 **ComfyUI × Colab** 垂直场景插件的全部源码、可复用领域模块与 GitHub Releases 分发资产；跨插件的纯静态目录索引由 [`noelle-silva/compute-pilot-plugins`](https://github.com/noelle-silva/compute-pilot-plugins) 仓库的 `catalog.json` 统一托管。
+本仓库独立拥有 **ComfyUI × Colab** 垂直场景插件的全部源码、可复用领域模块与 GitHub Releases 分发资产；跨插件的纯静态目录索引由 [`eucli-projects/compute-pilot-plugins`](https://github.com/eucli-projects/compute-pilot-plugins) 仓库的 `catalog.json` 统一托管。
 
 ## 仓库分工
 
-- **`noelle-silva/colab-comfyui-cp-plugin`（本仓）**：独立存放插件源码、模块单测、发布包装脚本以及本插件对应的 GitHub Releases（压缩包与 `SHA256SUMS.txt`）。
-- **`noelle-silva/compute-pilot-plugins`（纯目录索引仓）**：仅维护全生态插件的 `catalog.json` 静态目录索引，供 Compute Pilot 客户端与宿主机插件商店 O(1) 直读。
+- **`eucli-projects/colab-comfyui-cp-plugin`（本仓）**：独立存放插件源码、模块单测、发布包装脚本以及本插件对应的 GitHub Releases（压缩包与 `SHA256SUMS.txt`）。
+- **`eucli-projects/compute-pilot-plugins`（纯目录索引仓）**：仅维护全生态插件的 `catalog.json` 静态目录索引，供 Compute Pilot 客户端与宿主机插件商店 O(1) 直读。
 
 ## 目录导航
 

@@ -49,7 +49,7 @@ jobs:
     needs: test
     permissions:
       contents: write
-    uses: noelle-silva/release-workflows/.github/workflows/release-cp-plugin.yml@main
+    uses: eucli-projects/release-workflows/.github/workflows/release-cp-plugin.yml@main
     with:
       plugin_id: ${{ inputs.plugin_id }}
       dry_run: ${{ inputs.dry_run }}
