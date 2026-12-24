@@ -1,4 +1,4 @@
-> 归属：[ComfyUI × Colab 场景插件仓总入口](../README.md)
+> 归属：[文档总索引](README.md)
 
 # 插件封装与发布流程
 

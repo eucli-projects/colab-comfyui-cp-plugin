@@ -7,16 +7,43 @@
 - **`eucli-projects/colab-comfyui-cp-plugin`（本仓）**：独立存放插件源码、模块单测、云端发布工作流（`.github/workflows/release.yml`）以及本插件对应的 GitHub Releases（压缩包与 `SHA256SUMS.txt`）。
 - **`eucli-projects/compute-pilot-plugins`（纯目录索引仓）**：仅维护全生态插件的 `catalog.json` 静态目录索引，供 Compute Pilot 客户端与宿主机插件商店 O(1) 直读。
 
-## 目录导航
+## 场景速查（先用现成工具，不另起炉灶）
+
+- **改动验收**：统一走仓根 `eucli-run.json` 动作（轻检跑本机 `verify-static` / `verify-unit` / `verify-fast`，重型全量 `verify-all` 默认经 [ci-route](.dev-tools/ci-route/README.md) 走双平台云端 CI，离线或本机兜底用 `verify-all-local`；Linux/macOS 用 `.dev-tools/run-action.sh`）。
+- **双语言静态检查**：直调 [verify-static-lint](.dev-tools/general-verification-tools/verify-static-lint/README.md) 一次完成 Go `golangci-lint`、`modules/` Python `ruff` 与零 `__pycache__` 污染的 `py_compile`。
+- **界面前后端解耦与画廊验收**：直调 [verify-ui-decoupling](.dev-tools/general-verification-tools/verify-ui-decoupling/README.md) 在零依赖隔离无头浏览器沙箱内跑完 7 项端到端断言并落盘截图报告。
+
+## 完整总目录
+
+### 一、开发与发布专题（[文档总索引](docs/README.md)）
+
+| 章节 | 干嘛的 | 什么时候翻阅 |
+| --- | --- | --- |
+| [开发、验证与云端 CI](docs/development.md) | `eucli-run` 分层验证动作、`ci-route` 云端 CI 路由、`run-action.sh` 与双平台 GitHub Actions 工作流 | 本地自检、触发云端 CI 或维护验证动作时 |
+| [插件封装与发布流程](docs/plugin-packaging.md) | 源码与纯目录索引分离范式、双处版本同步规则、云端默认发布与可选本地发布指南 | 升版、预演或正式发布插件包时 |
+
+### 二、开发工具与云端路由（[开发工具区](.dev-tools/README.md)）
+
+| 工具 | 干嘛的 | 什么时候翻阅 |
+| --- | --- | --- |
+| [ci-route](.dev-tools/ci-route/README.md) | 重型验证默认云端 CI 路由器（防递归、绝不擅自推草稿、低频 30 秒接管，保留 `verify-all-local` 兜底） | 理解或排查 `verify-all` 云端路由行为时 |
+
+### 三、自动化验证工具（[长期验证工具](.dev-tools/general-verification-tools/README.md)）
+
+| 验证原子 | 干嘛的 | 覆盖边界 |
+| --- | --- | --- |
+| [verify-static-lint](.dev-tools/general-verification-tools/verify-static-lint/README.md) | Go + Python 双语言广义静态检查 | 主仓与 `.dev-tools` `golangci-lint`、`modules/` Python `ruff` 与零污染 `py_compile` |
+| [verify-secret-scan](.dev-tools/general-verification-tools/verify-secret-scan/README.md) | 静态密钥扫描与负向反证自测 | 工作树、暂存区与全量历史 `gitleaks` 扫描（`--redact` 脱敏） |
+| [verify-ui-decoupling](.dev-tools/general-verification-tools/verify-ui-decoupling/README.md) | 无头浏览器 UI 解耦 E2E 验收（真机） | 零依赖原生 CDP 验证非阻塞启动、切页恢复、异步追加模型、85 张画廊分页与异常推送 |
+
+### 四、源码模块布局
 
 | 路径 | 职责说明 |
-| :--- | :--- |
+| --- | --- |
 | `modules/colab/` | 独立可复用、带自动化单测的 Google Colab 多账号隔离池、硬件规格、算力通道、余额账本与网盘快照模块 |
 | `modules/comfyui/` | 独立可复用、带自动化单测的 ComfyUI 推理客户端、模型清单、便携令牌与远端引导脚本模块 |
 | `plugins/comfyui-colab/` | 组合上述模块的垂直场景插件实现、清单（`plugin.json`）与固定视口自托管控制台前端 |
 | `cmd/comfyui-colab-plugin/` | 外置进程插件独立可执行体入口（遵循 Compute Pilot v1 回环 HTTP+JSON+NDJSON 协议） |
-| [开发、验证与云端 CI](./docs/development.md) | `eucli-run` 分层验证动作、`ci-route` 云端 CI 路由与双平台 GitHub Actions 工作流说明 |
-| [插件封装与发布流程](./docs/plugin-packaging.md) | 云端默认发布（`.github/workflows/release.yml`）、版本号规则与可选本地发布指南 |
 
 ## 独立开发、测试与发布
 
@@ -54,3 +81,5 @@ node <compute-pilot-release-workflows>/bin/cp-release.mjs plugin --core <release
 # 3. 正式本地发布（去掉 --dry-run，须配置 GITHUB_TOKEN 与 INDEX_REPO_TOKEN 环境变量）
 node <compute-pilot-release-workflows>/bin/cp-release.mjs plugin --core <release-workflows> --repo . --id comfyui-colab
 ```
+
+<!-- edm-dep: eucli-run.json @ 3be6ecaf0126 -->
