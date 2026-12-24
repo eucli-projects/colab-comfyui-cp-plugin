@@ -34,6 +34,7 @@
 | --- | --- | --- |
 | [verify-static-lint](.dev-tools/general-verification-tools/verify-static-lint/README.md) | Go + Python 双语言广义静态检查 | 主仓与 `.dev-tools` `golangci-lint`、`modules/` Python `ruff` 与零污染 `py_compile` |
 | [verify-secret-scan](.dev-tools/general-verification-tools/verify-secret-scan/README.md) | 静态密钥扫描与负向反证自测 | 工作树、暂存区与全量历史 `gitleaks` 扫描（`--redact` 脱敏） |
+| [verify-doc-check](.dev-tools/general-verification-tools/verify-doc-check/README.md) | 静态文档体检与负向反证自测 | 死链、野文档、根目录一跳直达硬门禁与锚点 `edm` 体检 |
 | [verify-ui-decoupling](.dev-tools/general-verification-tools/verify-ui-decoupling/README.md) | 无头浏览器 UI 解耦 E2E 验收（真机） | 零依赖原生 CDP 验证非阻塞启动、切页恢复、异步追加模型、85 张画廊分页与异常推送 |
 
 ### 四、源码模块布局
@@ -82,4 +83,4 @@ node <compute-pilot-release-workflows>/bin/cp-release.mjs plugin --core <release
 node <compute-pilot-release-workflows>/bin/cp-release.mjs plugin --core <release-workflows> --repo . --id comfyui-colab
 ```
 
-<!-- edm-dep: eucli-run.json @ 3be6ecaf0126 -->
+<!-- edm-dep: eucli-run.json @ 94116827324d -->
