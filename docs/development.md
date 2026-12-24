@@ -8,8 +8,8 @@
 
 ```powershell
 # 轻量入口（默认本机运行）
-eucli-run run colab-comfyui-cp-plugin verify-static     # atom-static-lint + atom-secret-scan + atom-test-secret-scan + atom-test-governance
-eucli-run run colab-comfyui-cp-plugin verify-unit       # atom-test-go-race + atom-test-devtools
+eucli-run run colab-comfyui-cp-plugin verify-static     # atom-static-lint + atom-secret-scan + atom-doc-check + atom-test-secret-scan + atom-test-governance
+eucli-run run colab-comfyui-cp-plugin verify-unit       # atom-test-go-race + atom-test-devtools + atom-test-doc-check
 eucli-run run colab-comfyui-cp-plugin verify-fast       # verify-static + verify-unit（不含无头浏览器 E2E）
 
 # 重型全量入口（默认通过 ci-route 路由到双平台云端 CI；未提交或未推送时拦截并给出指引）
@@ -42,7 +42,8 @@ eucli-run run colab-comfyui-cp-plugin ci-watch -- <id>  # 按 30 秒间隔跟踪
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 在 `ubuntu-latest` 与 `windows-latest` 上直接调用底层原子（从不调用默认走云端的 `verify-all`）：
 
-- **Verify**：主模块与 `.dev-tools` 模块的 `golangci-lint`（共享仓根 `.golangci.yml`）、Python `ruff` 与 `py_compile`、`gitleaks` 密钥扫描与自测、主模块与 `.dev-tools` 竞态单测（含治理契约与属性测试），以及无头浏览器 UI 解耦 E2E 验收。
+- **Verify**：主模块与 `.dev-tools` 模块的 `golangci-lint`（共享仓根 `.golangci.yml`）、Python `ruff` 与 `py_compile`、`gitleaks` 密钥扫描与自测、`edm` 文档体检与自测、主模块与 `.dev-tools` 竞态单测（含治理契约与属性测试），以及无头浏览器 UI 解耦 E2E 验收。
+- **Doc Check**：[`.github/workflows/doc-check.yml`](../.github/workflows/doc-check.yml) 独立调用可复用工作流 `eucli-projects/eucli-doc-manager/.github/workflows/reusable-doc-check.yml@main` 执行全仓文档门禁（纯文档改动仅触发本工作流，跳过重型 CI）。
 - **Build**：交叉构建并上传 `windows-x86_64`、`linux-x86_64`、`linux-aarch64` 三平台的 `comfyui-colab-plugin` 二进制产物。
 
 <!-- edm-dep: eucli-run.json @ 3be6ecaf0126 -->
