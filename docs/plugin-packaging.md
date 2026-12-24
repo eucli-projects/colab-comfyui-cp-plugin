@@ -10,6 +10,14 @@
    - 执行构建自检：校验三段式正式 SemVer（拒绝四段式开发号上架）、核对 `plugin.json` 字段与压缩包入口、生成 `SHA256SUMS.txt`；
    - 预检索引仓 `eucli-projects/compute-pilot-plugins` 的 `catalog.json` 严格递增版本 → 先上传本仓（`eucli-projects/colab-comfyui-cp-plugin`）GitHub Release 资产 → 原子更新索引仓 `main` 分支的 `catalog.json` 并维护 `versions` 历史快照（冲突自动重试，索引写入失败自动回滚 Release）。
 
+## 发版前置与平台说明
+
+- **双处版本号同步（强制）**：发版前必须同步更新两处版本号为同一严格三段式 SemVer（拒绝四段式开发号）：
+  - `plugins/comfyui-colab/plugin.json` 的 `version`
+  - `internal/protocol/types.go` 的 `ServerVersion`
+  若两处不一致，发布引擎在实机版本探针校验时会直接报错中止。
+- **发布平台说明**：CI 覆盖三平台（`windows-x86_64`、`linux-x86_64`、`linux-aarch64`）测试与编译验证；商店发布包当前面向 `windows-x86_64`。
+
 ## 默认方式（云端发布）
 
 手动触发本仓的 `.github/workflows/release.yml`：
@@ -26,9 +34,15 @@ gh workflow run release.yml -f plugin_id=comfyui-colab
 
 ## 可选方式（本地发布）
 
-仅在明确要求本地执行时，使用同一套零依赖引擎 `eucli-projects/release-workflows`：
+仅在明确要求本地执行时，使用同一套零依赖引擎 `eucli-projects/release-workflows`。本地直跑引擎前须先自行运行 `go test -count=1 ./...` 门禁；正式本地发布（去掉 `--dry-run`）须提前配置 `GITHUB_TOKEN` 与 `INDEX_REPO_TOKEN` 环境变量：
 
 ```powershell
-# 预演本地构建、自检与目录索引校验（不写入 GitHub）
+# 1. 先运行全仓测试门禁
+go test -count=1 ./...
+
+# 2. 预演本地构建、自检与目录索引校验（不写入 GitHub）
 node <release-workflows>/bin/release.mjs cp-plugin --repo . --id comfyui-colab --dry-run
+
+# 3. 正式本地发布（去掉 --dry-run；须配置 GITHUB_TOKEN 与 INDEX_REPO_TOKEN 环境变量）
+node <release-workflows>/bin/release.mjs cp-plugin --repo . --id comfyui-colab
 ```
