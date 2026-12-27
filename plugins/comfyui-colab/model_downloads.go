@@ -27,8 +27,12 @@ const (
 	ModelStatusDone        = "done"
 	ModelStatusFailed      = "failed"
 
-	remoteModelAgentPort = 18199
-	modelProgressPrefix  = "CP_MODEL_PROGRESS "
+	remoteModelAgentPort        = 18199
+	modelProgressPrefix         = "CP_MODEL_PROGRESS "
+	modelAgentClientTimeout     = protocol.ShortControlTimeout
+	modelAgentHealthTimeout     = protocol.ProbeTimeout
+	modelAgentPullSubmitTimeout = protocol.ShortControlTimeout
+	modelAgentStatusTimeout     = 8 * time.Second
 )
 
 // ModelDownloadProgress represents the live state of one model weight being downloaded onto a running VM.
@@ -456,14 +460,14 @@ func (p *Plugin) failModelBatch(inst *runningInstance, batch []comfyui.ModelSour
 }
 
 func (p *Plugin) modelAgentHTTPClient() *http.Client {
-	return &http.Client{Timeout: 15 * time.Second}
+	return &http.Client{Timeout: modelAgentClientTimeout}
 }
 
 func (p *Plugin) checkModelAgentHealth(ctx context.Context, agentURL, token string) bool {
 	if strings.TrimSpace(agentURL) == "" || strings.TrimSpace(token) == "" {
 		return false
 	}
-	reqCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	reqCtx, cancel := context.WithTimeout(ctx, modelAgentHealthTimeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(reqCtx, http.MethodGet, strings.TrimRight(agentURL, "/")+"/health", nil)
 	if err != nil {
@@ -526,7 +530,7 @@ func (p *Plugin) submitBatchToModelAgent(ctx context.Context, inst *runningInsta
 }
 
 func doAgentPullRequest(ctx context.Context, client *http.Client, endpoint, token string, rawBody []byte) ([]ModelDownloadProgress, int, error) {
-	reqCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	reqCtx, cancel := context.WithTimeout(ctx, modelAgentPullSubmitTimeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(reqCtx, http.MethodPost, endpoint, bytes.NewReader(rawBody))
 	if err != nil {
@@ -556,7 +560,7 @@ func doAgentPullRequest(ctx context.Context, client *http.Client, endpoint, toke
 }
 
 func (p *Plugin) fetchModelAgentStatus(ctx context.Context, client *http.Client, agentURL, token string) (agentStatusResponse, error) {
-	reqCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	reqCtx, cancel := context.WithTimeout(ctx, modelAgentStatusTimeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(reqCtx, http.MethodGet, strings.TrimRight(agentURL, "/")+"/status", nil)
 	if err != nil {

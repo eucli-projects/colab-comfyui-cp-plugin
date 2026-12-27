@@ -26,6 +26,12 @@ import (
 
 type Factory func(id string, options map[string]any) (plugin.ScenarioPlugin, error)
 
+const (
+	pluginReadHeaderTimeout  = 10 * time.Second
+	pluginShutdownGraceLimit = 5 * time.Second
+	pluginShutdownDeferDelay = 50 * time.Millisecond
+)
+
 type eventFrame struct {
 	Event   string `json:"event"`
 	Line    string `json:"line,omitempty"`
@@ -174,12 +180,12 @@ func Run(defaultID string, factory Factory) {
 
 	httpSrv := &http.Server{
 		Handler:           handler,
-		ReadHeaderTimeout: 10 * time.Second,
+		ReadHeaderTimeout: pluginReadHeaderTimeout,
 	}
 
 	go func() {
 		<-srvCtx.Done()
-		sCtx, sCancel := context.WithTimeout(context.Background(), 5*time.Second)
+		sCtx, sCancel := context.WithTimeout(context.Background(), pluginShutdownGraceLimit)
 		defer sCancel()
 		_ = p.Shutdown(sCtx)
 		_ = httpSrv.Shutdown(sCtx)
@@ -264,7 +270,7 @@ func NewHTTPHandler(p plugin.ScenarioPlugin, hub *emitterHub, token string, onSh
 		cancelOps()
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 		if onShutdown != nil {
-			time.AfterFunc(50*time.Millisecond, onShutdown)
+			time.AfterFunc(pluginShutdownDeferDelay, onShutdown)
 		}
 	}))
 

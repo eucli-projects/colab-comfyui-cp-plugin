@@ -20,7 +20,10 @@ import (
 	"time"
 )
 
-const wireMagic = "CGW1"
+const (
+	wireMagic                = "CGW1"
+	rcloneConfigProbeTimeout = 5 * time.Second
+)
 
 type DriveOAuth struct {
 	ClientID     string `json:"client_id"`
@@ -133,7 +136,7 @@ func DiscoverRcloneConfigPath(ctx context.Context, rcloneBin, explicitPath strin
 		bin = "rclone"
 	}
 	if _, lookErr := exec.LookPath(bin); lookErr == nil {
-		cCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		cCtx, cancel := context.WithTimeout(ctx, rcloneConfigProbeTimeout)
 		out, err := exec.CommandContext(cCtx, bin, "config", "file").CombinedOutput()
 		cancel()
 		if err == nil {

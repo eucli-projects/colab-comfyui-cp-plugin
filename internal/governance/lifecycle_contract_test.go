@@ -327,12 +327,34 @@ func TestStaticContract_PluginHostRunnerDetachesLifecycleRoutesFromRequestContex
 
 func TestStaticContract_PluginUIFollowsAsyncStartAndCleanlinessRules(t *testing.T) {
 	root := repoRoot(t)
-	uiPath := filepath.Join(root, "plugins", "comfyui-colab", "assets", "ui", "index.html")
-	raw, err := os.ReadFile(uiPath)
+	uiDir := filepath.Join(root, "plugins", "comfyui-colab", "assets", "ui")
+	entries, err := os.ReadDir(uiDir)
 	if err != nil {
-		t.Fatalf("read plugin UI failed: %v", err)
+		t.Fatalf("read plugin UI dir failed: %v", err)
 	}
-	content := string(raw)
+	var combined strings.Builder
+	fileSet := make(map[string]bool)
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		name := entry.Name()
+		ext := strings.ToLower(filepath.Ext(name))
+		if ext != ".html" && ext != ".css" && ext != ".js" && ext != ".mjs" {
+			continue
+		}
+		raw, rErr := os.ReadFile(filepath.Join(uiDir, name))
+		if rErr != nil {
+			t.Fatalf("read plugin UI file %s failed: %v", name, rErr)
+		}
+		fileSet[name] = true
+		combined.Write(raw)
+		combined.WriteByte('\n')
+	}
+	if !fileSet["index.html"] {
+		t.Fatal("plugin UI directory missing entry index.html")
+	}
+	content := combined.String()
 
 	mustContain := []struct {
 		needle string
@@ -520,13 +542,27 @@ func TestStaticContract_BootstrapNeverBlocksComfyStartOnModelDownloads(t *testin
 
 func TestStaticContract_OverviewNeverHardCapsOutputsToSmallLimit(t *testing.T) {
 	root := repoRoot(t)
-	pluginPath := filepath.Join(root, "plugins", "comfyui-colab", "plugin.go")
-	v, err := findHardCappedListRecentOutputs(pluginPath, nil)
+	pluginDir := filepath.Join(root, "plugins", "comfyui-colab")
+	var allViolations []string
+	err := filepath.WalkDir(pluginDir, func(path string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil || d.IsDir() {
+			return walkErr
+		}
+		if !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+			return nil
+		}
+		v, pErr := findHardCappedListRecentOutputs(path, nil)
+		if pErr != nil {
+			return pErr
+		}
+		allViolations = append(allViolations, v...)
+		return nil
+	})
 	if err != nil {
-		t.Fatalf("parse plugin.go failed: %v", err)
+		t.Fatalf("walk plugin dir failed: %v", err)
 	}
-	if len(v) > 0 {
-		t.Fatalf("STATIC GALLERY TRUNCATION VIOLATION(S):\n  - %s", strings.Join(v, "\n  - "))
+	if len(allViolations) > 0 {
+		t.Fatalf("STATIC GALLERY TRUNCATION VIOLATION(S):\n  - %s", strings.Join(allViolations, "\n  - "))
 	}
 }
 
