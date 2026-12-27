@@ -96,6 +96,11 @@ func (s *DriveCacheStore) Load() *DriveScanSnapshot {
 	return &cp
 }
 
+const (
+	driveRescueTransferTimeout = 60 * time.Second
+	driveMetadataScanTimeout   = 25 * time.Second
+)
+
 var (
 	driveOAuthTokenURL = "https://oauth2.googleapis.com/token"
 	driveFilesBaseURL  = "https://www.googleapis.com/drive/v3/files"
@@ -119,7 +124,7 @@ func PullEncryptedRescueWithOAuth(ctx context.Context, oauth *rescue.DriveOAuth,
 		return nil, err
 	}
 
-	cli := &http.Client{Timeout: 60 * time.Second}
+	cli := &http.Client{Timeout: driveRescueTransferTimeout}
 	token, err := exchangeDriveToken(ctx, cli, oauth)
 	if err != nil {
 		return nil, err
@@ -332,7 +337,7 @@ func ScanGoogleDriveWithOAuth(ctx context.Context, oauth *rescue.DriveOAuth, dri
 		driveRoot = defaultPortableDriveRoot
 	}
 
-	cli := &http.Client{Timeout: 25 * time.Second}
+	cli := &http.Client{Timeout: driveMetadataScanTimeout}
 	token, err := exchangeDriveToken(ctx, cli, oauth)
 	if err != nil {
 		return DriveScanSnapshot{}, err

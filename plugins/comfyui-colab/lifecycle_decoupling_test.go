@@ -19,10 +19,10 @@ import (
 )
 
 type recordingEvents struct {
-	mu       sync.Mutex
-	changes  int
-	emitted  []emittedEvent
-	logs     []string
+	mu      sync.Mutex
+	changes int
+	emitted []emittedEvent
+	logs    []string
 }
 
 type emittedEvent struct {

@@ -26,9 +26,12 @@ import (
 
 const (
 	// Official remote copy-paste redirect URI registered to Google's Colab/Cloud SDK OAuth client.
-	RemoteOAuthRedirectURI = "https://sdk.cloud.google.com/applicationdefaultauthcode.html"
-	DefaultTokenInfoURL    = "https://oauth2.googleapis.com/tokeninfo"
-	oauthFlowTTL           = 15 * time.Minute
+	RemoteOAuthRedirectURI   = "https://sdk.cloud.google.com/applicationdefaultauthcode.html"
+	DefaultTokenInfoURL      = "https://oauth2.googleapis.com/tokeninfo"
+	oauthFlowTTL             = 15 * time.Minute
+	oauthExchangeHTTPTimeout = 20 * time.Second
+	pythonImportProbeTimeout = 5 * time.Second
+	uvToolDirProbeTimeout    = 4 * time.Second
 )
 
 // PublicOAuthScopes matches official colab_cli.auth.PUBLIC_SCOPES.
@@ -533,7 +536,7 @@ type OAuthFlowManager struct {
 func NewOAuthFlowManager() *OAuthFlowManager {
 	return &OAuthFlowManager{
 		pending:      make(map[string]pendingOAuthFlow),
-		httpClient:   &http.Client{Timeout: 20 * time.Second},
+		httpClient:   &http.Client{Timeout: oauthExchangeHTTPTimeout},
 		tokenInfoURL: DefaultTokenInfoURL,
 		configLoader: DiscoverOAuthClientConfig,
 	}
@@ -634,7 +637,7 @@ func (m *OAuthFlowManager) ExchangeCode(ctx context.Context, flowID, authCode st
 
 	httpCli := m.httpClient
 	if httpCli == nil {
-		httpCli = &http.Client{Timeout: 20 * time.Second}
+		httpCli = &http.Client{Timeout: oauthExchangeHTTPTimeout}
 	}
 	resp, err := httpCli.Do(req)
 	if err != nil {
@@ -867,7 +870,7 @@ func DiscoverColabPython(ctx context.Context, colabBin string) (string, error) {
 	}
 
 	for _, py := range candidates {
-		cCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		cCtx, cancel := context.WithTimeout(ctx, pythonImportProbeTimeout)
 		cmd := exec.CommandContext(cCtx, py, "-c", "import colab_cli")
 		err := cmd.Run()
 		cancel()
@@ -883,7 +886,7 @@ func discoverUVColabPython(ctx context.Context) string {
 	if err != nil {
 		return ""
 	}
-	uCtx, cancel := context.WithTimeout(ctx, 4*time.Second)
+	uCtx, cancel := context.WithTimeout(ctx, uvToolDirProbeTimeout)
 	out, uErr := runBuffered(uCtx, nil, uvPath, "tool", "dir")
 	cancel()
 	if uErr != nil {

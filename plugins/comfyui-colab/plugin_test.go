@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"io/fs"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -797,5 +798,31 @@ func TestStartAndStopEndpointsDecoupledFromHTTPRequestCancellation(t *testing.T)
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatalf("explicit stop did not cancel in-flight starting instance")
+	}
+}
+
+func TestUIAssetsEmbedsAllModularFiles(t *testing.T) {
+	raw, err := Factory("comfyui-colab", map[string]any{})
+	if err != nil {
+		t.Fatalf("Factory failed: %v", err)
+	}
+	p := raw.(*Plugin)
+	uiFS, entry := p.UIAssets()
+	if uiFS == nil || entry != "index.html" {
+		t.Fatalf("unexpected UIAssets: fs=%v entry=%q", uiFS, entry)
+	}
+	for _, name := range []string{
+		"index.html",
+		"styles-base.css",
+		"styles-views.css",
+		"ui-core.js",
+		"ui-lightbox.js",
+		"ui-render.js",
+		"ui-actions.js",
+	} {
+		data, rErr := fs.ReadFile(uiFS, name)
+		if rErr != nil || len(data) == 0 {
+			t.Fatalf("expected embedded UI asset %q to be readable and non-empty: err=%v len=%d", name, rErr, len(data))
+		}
 	}
 }
