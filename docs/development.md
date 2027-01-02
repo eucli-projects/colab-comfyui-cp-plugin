@@ -40,5 +40,5 @@ eucli-run run colab-comfyui-cp-plugin ci-logs-sync      # 增量拉取最近 100
 - **Doc Check**：[`.github/workflows/doc-check.yml`](../.github/workflows/doc-check.yml) 独立调用可复用工作流 `eucli-projects/eucli-doc-manager/.github/workflows/reusable-doc-check.yml@main` 执行全仓文档门禁（纯文档改动仅触发本工作流，跳过重型 CI）。
 - **Build**：交叉构建并上传 `windows-x86_64`、`linux-x86_64`、`linux-aarch64` 三平台的 `comfyui-colab-plugin` 可复现二进制产物。
 
-<!-- edm-dep: eucli-run.json @ 7886f4e8dfc5 -->
+<!-- edm-dep: eucli-run.json @ fccf722424fa -->
 <!-- edm-dep: .github/workflows/ci.yml @ 800eca2459a1 -->
